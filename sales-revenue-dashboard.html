@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales & Revenue Analysis Dashboard</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">SR</div>
+        <div>
+          <h1>Sales Revenue Dashboard</h1>
+          <div class="eyebrow">Interactive KPI workspace</div>
+        </div>
+      </div>
+
+      <div class="import-box">
+        <div class="tabs" role="tablist" aria-label="Import source">
+          <button class="tab active" data-tab="file">File</button>
+          <button class="tab" data-tab="paste">Paste</button>
+          <button class="tab" data-tab="database">DB</button>
+        </div>
+
+        <div id="tab-file">
+          <label>Excel or CSV file
+            <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
+          </label>
+          <p class="hint">CSV works offline. Excel files load when the SheetJS library is available in your browser.</p>
+        </div>
+
+        <div id="tab-paste" class="hidden">
+          <label>CSV or JSON rows
+            <textarea id="pasteBox" placeholder="date,product,category,region,channel,units,unitPrice,cost&#10;2026-01-04,Aero Bottle,Accessories,West,Online,12,34,16"></textarea>
+          </label>
+          <div class="button-row">
+            <button id="pasteBtn">Import</button>
+          </div>
+        </div>
+
+        <div id="tab-database" class="hidden">
+          <label>Database export
+            <textarea id="dbBox" placeholder="Paste rows exported from SQL as CSV or JSON. Browser apps cannot directly open private database connections without a backend."></textarea>
+          </label>
+          <div class="button-row">
+            <button id="dbBtn">Load Export</button>
+          </div>
+          <p class="hint">Suggested query: SELECT order_date, product, category, region, channel, units, unit_price, cost FROM sales_orders;</p>
+        </div>
+
+        <div class="button-row" style="margin-top:12px">
+          <button class="secondary" id="sampleBtn">Use Sample</button>
+          <button class="secondary" id="csvBtn">Export CSV</button>
+        </div>
+        <div class="status" id="status">Loaded sample sales data.</div>
+      </div>
+
+      <div class="control-group" style="margin-top:22px">
+        <label>Date from
+          <input id="dateFrom" type="date">
+        </label>
+        <label>Date to
+          <input id="dateTo" type="date">
+        </label>
+        <label>Region
+          <select id="regionFilter"></select>
+        </label>
+        <label>Category
+          <select id="categoryFilter"></select>
+        </label>
+        <label>Channel
+          <select id="channelFilter"></select>
+        </label>
+      </div>
+
+      <div class="button-row">
+        <button id="resetBtn">Reset Filters</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="section-title">
+        <div>
+          <h1>Sales & Revenue Analysis</h1>
+          <p class="subtitle">Track revenue, order volume, margins, product mix, and regional performance from imported sales data.</p>
+        </div>
+        <span class="badge" id="rowCount">0 rows</span>
+      </div>
+
+      <div class="toolbar">
+        <input id="productSearch" type="search" placeholder="Search products">
+        <button class="light" id="clearSearch">Clear</button>
+      </div>
+
+      <section class="grid-kpis" id="kpis"></section>
+
+      <section class="content-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Revenue Trend</h2>
+              <div class="mini">Monthly revenue and order count for the filtered dataset.</div>
+            </div>
+            <span class="badge" id="periodBadge">Monthly</span>
+          </div>
+          <svg class="chart" id="trendChart" role="img" aria-label="Revenue trend chart"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Top Products</h2>
+              <div class="mini">Ranked by filtered revenue.</div>
+            </div>
+          </div>
+          <div class="bars" id="topProducts"></div>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Category Revenue</h2>
+              <div class="mini">Compare sales concentration by product family.</div>
+            </div>
+          </div>
+          <svg class="chart small" id="categoryChart" role="img" aria-label="Category revenue bar chart"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Regional Mix</h2>
+              <div class="mini">Revenue share and channel distribution.</div>
+            </div>
+          </div>
+          <svg class="chart small" id="regionChart" role="img" aria-label="Regional mix chart"></svg>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head">
+          <div>
+            <h2>Filtered Detail</h2>
+            <div class="mini">Use slicers to inspect the order lines feeding the KPIs.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Product</th><th>Category</th><th>Region</th><th>Channel</th><th>Units</th><th>Revenue</th><th>Margin</th>
+              </tr>
+            </thead>
+            <tbody id="detailRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
